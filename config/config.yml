@@ -25,7 +25,7 @@ detect:
   enabled: true
   width: 1920
   height: 1080
-  fps: 10
+  fps: 5
 
 audio:
   listen:
@@ -104,7 +104,7 @@ face_recognition:
 lpr:
   enabled: true
   model_size: small
-  debug_save_plates: true
+  debug_save_plates: false
   enhancement: 6
   recognition_threshold: 0.80
   min_area: 1000
@@ -148,9 +148,9 @@ classification:
 camera_groups: {}
 
 go2rtc:
-#  rtsp:
-#    username: '{FRIGATE_RTSP_USER}'
-#    password: '{FRIGATE_RTSP_PASSWORD}'
+  rtsp:
+    username: '{FRIGATE_RTSP_USER}'
+    password: '{FRIGATE_RTSP_PASSWORD}'
   streams:
     workshop-yard:
       #- rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@cam-exterior.workshop.{FRIGATE_CAM_DOMAIN}:554/cam/realmonitor?channel=1&subtype=0&authbasic=64
@@ -167,13 +167,6 @@ go2rtc:
     garden:
       #- rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@cam.garden.{FRIGATE_CAM_DOMAIN}:554/cam/realmonitor?channel=1&subtype=0&authbasic=64
       - rtsp://host.docker.internal:34593/edf8fc8483d412f2
-    roaming:
-      - rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@cam.roaming.{FRIGATE_CAM_DOMAIN}:554/cam/realmonitor?channel=1&subtype=0&authbasic=64
-    # Reolink Video Doorbell (WiFi). Video/audio come via the Scrypted rebroadcast,
-    # like the other cameras. Scrypted's rebroadcast doesn't expose a talk
-    # backchannel, so a direct RTSP source to the doorbell is added purely for
-    # two-way talk. #audio=opus is required for WebRTC playback in the browser.
-    ##video=copy#audio=copy#audio=opus
     doorbell:
       - rtsp://host.docker.internal:40269/739cb08fea2f1a49
     living-room-doorbell:
@@ -197,7 +190,7 @@ cameras:
       height: 1920
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/doorbell
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/doorbell
           roles:
             - record
             - detect
@@ -241,6 +234,14 @@ cameras:
           friendly_name: Motion Mask 1
           enabled: true
           coordinates: 0.845,0,0.942,0,0.945,0.04,0.846,0.042
+        motion_mask_2:
+          friendly_name: Motion Mask 2
+          enabled: true
+          coordinates: 0.752,0.459,0.753,0.49,0.996,0.496,0.996,0.441
+        motion_mask_3:
+          friendly_name: Motion Mask 3
+          enabled: true
+          coordinates: 0.659,0.465,0.629,0.466,0.632,0.486,0.75,0.488,0.75,0.458
     review:
       genai:
         image_source: preview
@@ -284,7 +285,7 @@ cameras:
       height: 1920
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/living-room-doorbell
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/living-room-doorbell
           roles:
             - record
             - detect
@@ -322,6 +323,11 @@ cameras:
           friendly_name: Motion Mask 1
           enabled: true
           coordinates: 0.844,0.007,0.844,0.034,0.945,0.035,0.944,0.006
+        motion_mask_2:
+          friendly_name: Motion Mask 2
+          enabled: true
+          coordinates: 
+            0.809,0.453,0.814,0.504,0.901,0.51,0.907,0.486,0.994,0.491,0.998,0.458
     review:
       genai:
         image_source: preview
@@ -342,6 +348,8 @@ cameras:
   entrance:
     lpr:
       enabled: false
+    detect:
+      fps: 10
     record:
       alerts:
         retain:
@@ -351,7 +359,7 @@ cameras:
           mode: motion
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/entrance
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/entrance
           roles:
             - record
             - detect
@@ -420,18 +428,19 @@ cameras:
       genai:
         image_source: preview
   workshop-yard:
+    face_recognition:
+      enabled: false
     enabled: true
     lpr:
       enabled: false
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/workshop-yard
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/workshop-yard
           roles:
             - record
             - detect
     objects:
       track:
-        - face
         - person
         - car
         - bicycle
@@ -487,11 +496,13 @@ cameras:
 
         inertia: 3
   garage-yard:
+    face_recognition:
+      enabled: false
     lpr:
       enabled: false
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/garage-yard
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/garage-yard
           roles:
             - record
             - detect
@@ -537,13 +548,15 @@ cameras:
         loitering_time: 0
 
   drive:
+    face_recognition:
+      enabled: true
     detect:
       width: 2304
       height: 1296
       min_initialized: 2
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/drive
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/drive
           roles:
             - record
             - detect
@@ -624,11 +637,13 @@ cameras:
         loitering_time: 0
 
   garden:
+    face_recognition:
+      enabled: false
     lpr:
       enabled: false
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/garden
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/garden
           roles:
             - record
             - detect
@@ -685,11 +700,13 @@ cameras:
         loitering_time: 0
 
   roaming:
+    face_recognition:
+      enabled: false
     lpr:
       enabled: false
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/roaming
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@127.0.0.1:8554/roaming
           roles:
             - record
             - detect
